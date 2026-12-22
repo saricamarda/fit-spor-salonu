@@ -27,6 +27,18 @@ internal static class Program
         AppSettings.Current = settings;
         Db.ConnectionString = settings.ConnectionString;
 
+        if (!DbSetup.IsServerReachable(settings.ConnectionString))
+        {
+            var found = DbSetup.FindWorkingConnection(settings.ConnectionString);
+            if (found is not null)
+            {
+                settings.ConnectionString = found;
+                AppSettings.Current = settings;
+                Db.ConnectionString = found;
+                try { settings.Save(); } catch { }
+            }
+        }
+
         if (args.Length >= 1 && args[0].Equals("--install-db", StringComparison.OrdinalIgnoreCase))
         {
             try
@@ -39,7 +51,7 @@ internal static class Program
             catch (Exception ex)
             {
                 MessageBox.Show("FitDB kurulamadı:\n" + ex.Message +
-                    "\n\nSQL Server çalışıyor mu? Sunucu adı için appsettings.json dosyasını düzenleyin.",
+                    "\n\nBu bilgisayarda SQL Server (Express / LocalDB) kurulu ve çalışır olmalıdır. Sunucu adı için appsettings.json dosyasını düzenleyin.",
                     "FIT — Kurulum hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
@@ -182,6 +194,67 @@ public static class DbSetup
             cmd.ExecuteNonQuery();
             progress?.Invoke($"{index}/{batches.Count}");
         }
+    }
+
+    public static bool IsServerReachable(string connectionString)
+    {
+        try
+        {
+            var csb = new SqlConnectionStringBuilder(connectionString)
+            {
+                InitialCatalog = "master",
+                ConnectTimeout = 3
+            };
+            using var cn = new SqlConnection(csb.ConnectionString);
+            cn.Open();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static string? FindWorkingConnection(string current)
+    {
+        if (IsServerReachable(current)) return current;
+
+        var baseBuilder = new SqlConnectionStringBuilder(current);
+        var candidates = new[] { "localhost", @".\SQLEXPRESS", @"(localdb)\MSSQLLocalDB", "." };
+
+        foreach (var name in candidates)
+        {
+            if (string.Equals(baseBuilder.DataSource, name, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            try
+            {
+                var probe = new SqlConnectionStringBuilder(current)
+                {
+                    DataSource = name,
+                    InitialCatalog = "master",
+                    ConnectTimeout = 4,
+                    TrustServerCertificate = true,
+                    Encrypt = false
+                };
+                using (var cn = new SqlConnection(probe.ConnectionString))
+                {
+                    cn.Open();
+                }
+
+                var working = new SqlConnectionStringBuilder(current)
+                {
+                    DataSource = name,
+                    InitialCatalog = "FitDB"
+                };
+                return working.ConnectionString;
+            }
+            catch
+            {
+            }
+        }
+
+        return null;
     }
 
     private static List<string> SplitBatches(string script)
@@ -3639,7 +3712,7 @@ public sealed class MainForm : Form
         msg.Location = new Point(4, 46);
         var hint = Ui.Label(
             "Veritabanı henüz kurulmadıysa \"Veritabanını Kur\" düğmesine basın; FitDB ve örnek veriler otomatik oluşturulur.\n" +
-            "Bağlantı dizesini kontrol etmek için: Server=localhost;Database=FitDB;Integrated Security=True;",
+            "SQL Server (Express / LocalDB) bu bilgisayarda kurulu ve çalışıyor olmalıdır (localhost, .\\SQLEXPRESS, LocalDB otomatik denenir).",
             8.5f, Theme.Muted);
         hint.Location = new Point(4, 110);
         var retry = Ui.PrimaryButton("Tekrar Dene", 140);

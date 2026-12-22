@@ -32,7 +32,9 @@ Başka dosya yoktur; ekran görüntüleri, test scriptleri, tanıtım sayfası g
 sqlcmd -S localhost -E -C -b -f 65001 -i FitDB.sql
 ```
 
-SQL Server'da sunucu adı `localhost` değilse (`.\SQLEXPRESS` gibi) uygulamadaki **Bağlantı Ayarları** penceresinden düzelt ya da `appsettings.json` içindeki `ConnectionString` satırını değiştir. Aynı pencerede **Veritabanını Kur** düğmesi de vardır.
+**Önemli:** `FIT.exe` her bilgisayarda çalışır ama veritabanı için o bilgisayarda **SQL Server** (SQL Server 2025/2022/2019 veya ücretsiz **SQL Server Express** ya da **LocalDB**) kurulu ve çalışır olmalıdır. Uygulama açılışta `localhost`'a ulaşamazsa `.\SQLEXPRESS` ve `(localdb)\MSSQLLocalDB` sunucularını kendisi dener; birini bulursa `appsettings.json`'a yazar ve oraya bağlanır.
+
+Hiçbiri yoksa elle düzelt: uygulamadaki **Bağlantı Ayarları** penceresinden sunucu adını değiştir ya da `appsettings.json` içindeki `ConnectionString` satırını düzenle. O bilgisayarda hiç SQL Server kurulu değilse önce SQL Server Express'i kur (ücretsiz, Microsoft'tan indirilebilir), servisi başlat, sonra `FIT.exe`'yi açıp **Veritabanını Kur**'a bas. Aynı pencerede **Veritabanını Kur** düğmesi de vardır.
 
 Windows "bilinmeyen yayıncı" uyarısı verirse **Ek bilgi → Yine de çalıştır** demek yeterli (exe imzasızdır).
 
