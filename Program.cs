@@ -1,18 +1,4 @@
-﻿// ==============================================================================
-//  FIT — SPOR SALONU YÖNETİM SİSTEMİ  ·  TEK C# DOSYASI (Program.cs)  ·  v1.2.0
-//  ------------------------------------------------------------------------------
-//  Bu dosya uygulamanın TAMAMINI içerir: giriş noktası, ayarlar, veritabanı
-//  erişimi, tema, kontroller, kayıt sayfaları, mağaza, raporlar, ana pencere.
-//  Bölümler yukarıdan aşağıya numaralıdır; Visual Studio / VS Code içinde
-//  Ctrl+F ile bölüm başlıklarını aratarak gezinebilirsiniz.
-//
-//  Veritabanı: FitDB.sql (tek SQL dosyası). Bu dosya exe'nin içine gömülüdür;
-//  uygulama 'Veritabanını Kur' düğmesiyle veya 'FIT.exe --install-db' ile
-//  FitDB'yi kendisi kurabilir. Uygulama serbest SQL çalıştırmaz, yalnızca
-//  veritabanındaki hazır komutları (stored procedure) çağırır.
-// ==============================================================================
-
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Data;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -25,10 +11,6 @@ using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 
 namespace Fit;
-
-// ##############################################################################
-//  1) GİRİŞ NOKTASI (Main)
-// ##############################################################################
 
 internal static class Program
 {
@@ -45,8 +27,6 @@ internal static class Program
         AppSettings.Current = settings;
         Db.ConnectionString = settings.ConnectionString;
 
-        // Komut satırı: FIT.exe --install-db
-        // Exe'nin içine gömülü FitDB.sql betiğiyle veritabanını sessizce kurar/günceller.
         if (args.Length >= 1 && args[0].Equals("--install-db", StringComparison.OrdinalIgnoreCase))
         {
             try
@@ -69,10 +49,6 @@ internal static class Program
         return 0;
     }
 }
-
-// ##############################################################################
-//  2) UYGULAMA AYARLARI (appsettings.json)
-// ##############################################################################
 
 public sealed class AppSettings
 {
@@ -117,10 +93,6 @@ public sealed class AppSettings
     }
 }
 
-// ##############################################################################
-//  3) VERİTABANI ERİŞİMİ (yalnızca stored procedure)
-// ##############################################################################
-
 public static class Db
 {
     public static string ConnectionString { get; set; } = AppSettings.DefaultConnectionString;
@@ -151,7 +123,6 @@ public static class Db
         return cmd;
     }
 
-    
     public static DataTable Query(string procedure, params SqlParameter[] parameters)
     {
         using var cn = new SqlConnection(ConnectionString);
@@ -162,7 +133,6 @@ public static class Db
         return table;
     }
 
-    
     public static void Exec(string procedure, params SqlParameter[] parameters)
     {
         using var cn = new SqlConnection(ConnectionString);
@@ -174,10 +144,6 @@ public static class Db
     public static SqlParameter P(string name, object? value) =>
         new(name, value ?? DBNull.Value);
 }
-
-// ##############################################################################
-//  4) VERİTABANI KURULUMU (exe içine gömülü FitDB.sql)
-// ##############################################################################
 
 public static class DbSetup
 {
@@ -194,12 +160,6 @@ public static class DbSetup
         return reader.ReadToEnd();
     }
 
-    /// <summary>
-    /// Exe'nin içine gömülü FitDB.sql dosyasını sırayla çalıştırır; veritabanı yoksa kurar,
-    /// varsa nesneleri CREATE OR ALTER / IF NOT EXISTS mantığıyla günceller.
-    /// Veritabanı oluşturma master üzerinden yapılır; kullanıcının bağlantı dizesindeki
-    /// sunucu adı, kimlik doğrulama ve sertifika ayarları korunur.
-    /// </summary>
     public static void Install(string connectionString, Action<string>? progress = null)
     {
         var script = LoadScript();
@@ -248,10 +208,6 @@ public static class DbSetup
     }
 }
 
-// ##############################################################################
-//  5) TEMA (renkler ve fontlar)
-// ##############################################################################
-
 public static class Theme
 {
     public static readonly Color Bg = Color.FromArgb(8, 12, 17);
@@ -279,10 +235,6 @@ public static class Theme
     public static Font Display(float size, FontStyle style = FontStyle.Bold) =>
         new("Bahnschrift", size, style, GraphicsUnit.Point);
 }
-
-// ##############################################################################
-//  6) ORTAK ARAYÜZ KONTROLLERİ
-// ##############################################################################
 
 public static class Ui
 {
@@ -330,7 +282,6 @@ public static class Ui
             ItemHeight = 24
         };
 
-        
         combo.DrawItem += (_, e) =>
         {
             if (e.Index < 0) return;
@@ -492,7 +443,6 @@ public static class Ui
         return g;
     }
 
-    
     public static void SetWeights(DataGridView grid, params (string Column, float Weight)[] weights)
     {
         var map = new Dictionary<string, float>(weights.Length);
@@ -505,7 +455,6 @@ public static class Ui
     {
         if (weights.Count == 0) return;
 
-        
         var order = grid.Columns.Cast<DataGridViewColumn>().ToList();
         foreach (var column in order)
             if (weights.TryGetValue(column.Name, out var weight) && weight > 0)
@@ -516,7 +465,6 @@ public static class Ui
                 order[i].DisplayIndex = i;
     }
 
-    
     public static DataTable NormalizeForDisplay(DataTable source)
     {
         bool hasBoolean = false;
@@ -602,7 +550,6 @@ public static class Ui
             MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
-    
     public static string? ReadEmbedded(string endsWith)
     {
         var asm = Assembly.GetExecutingAssembly();
@@ -614,11 +561,6 @@ public static class Ui
         return reader.ReadToEnd();
     }
 }
-
-// ##############################################################################
-//  7) ÖZEL KONTROLLER
-//  DarkDatePicker — koyu tema tarih seçici
-// ##############################################################################
 
 public sealed class DarkDatePicker : UserControl
 {
@@ -733,10 +675,6 @@ public sealed class DarkDatePicker : UserControl
     }
 }
 
-// ------------------------------------------------------------------------------
-//  NavButton — sol menü düğmesi
-// ------------------------------------------------------------------------------
-
 public sealed class NavButton : Button
 {
     private bool _active;
@@ -804,10 +742,6 @@ public sealed class NavButton : Button
             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
     }
 }
-
-// ------------------------------------------------------------------------------
-//  RevenueChart — aylık gelir grafiği
-// ------------------------------------------------------------------------------
 
 public sealed class RevenueChart : Control
 {
@@ -921,10 +855,6 @@ public sealed class RevenueChart : Control
     }
 }
 
-// ------------------------------------------------------------------------------
-//  StatCard — genel bakış istatistik kartı
-// ------------------------------------------------------------------------------
-
 public sealed class StatCard : Panel
 {
     private static readonly CultureInfo Tr = new("tr-TR");
@@ -1002,18 +932,10 @@ public sealed class StatCard : Panel
     }
 }
 
-// ##############################################################################
-//  8) KAYIT SAYFALARI (ortak CrudPage + sayfa tarifleri)
-// ##############################################################################
-
 public interface IRefreshable
 {
     void RefreshData();
 }
-
-// ------------------------------------------------------------------------------
-//  CrudConfig — sayfa tarifi şablonları
-// ------------------------------------------------------------------------------
 
 public enum FieldKind
 {
@@ -1026,7 +948,6 @@ public enum FieldKind
     Bool,
     Combo
 }
-
 
 public sealed class FieldDef
 {
@@ -1046,7 +967,6 @@ public sealed class FieldDef
     public bool DefaultToday { get; init; }
     public string? Placeholder { get; init; }
 }
-
 
 public sealed class CrudConfig
 {
@@ -1069,10 +989,6 @@ public sealed class CrudConfig
     
     public Dictionary<string, float> Weights { get; init; } = new();
 }
-
-// ------------------------------------------------------------------------------
-//  CrudConfigs — 9 kayıt sayfasının alanları, komutları, başlıkları
-// ------------------------------------------------------------------------------
 
 public static class CrudConfigs
 {
@@ -1421,10 +1337,6 @@ public static class CrudConfigs
     };
 }
 
-// ------------------------------------------------------------------------------
-//  CrudPage — ortak ekran: arama, tablo, form, ekle/güncelle/sil
-// ------------------------------------------------------------------------------
-
 public sealed class CrudPage : UserControl, IRefreshable
 {
     private static readonly CultureInfo Tr = new("tr-TR");
@@ -1464,7 +1376,6 @@ public sealed class CrudPage : UserControl, IRefreshable
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 352));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        
         var left = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, BackColor = Theme.Card, ColumnCount = 1, RowCount = 2,
@@ -1519,7 +1430,6 @@ public sealed class CrudPage : UserControl, IRefreshable
         left.Controls.Add(toolbar, 0, 0);
         left.Controls.Add(_grid, 0, 1);
 
-        
         var right = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, BackColor = Theme.Card, ColumnCount = 1, RowCount = 3,
@@ -1855,7 +1765,6 @@ public sealed class CrudPage : UserControl, IRefreshable
         LoadRow(view.Row);
     }
 
-    
     private void LoadRow(DataRow row)
     {
         _suspend = true;
@@ -2090,10 +1999,6 @@ public sealed class CrudPage : UserControl, IRefreshable
     }
 }
 
-// ##############################################################################
-//  9) GENEL BAKIŞ SAYFASI
-// ##############################################################################
-
 public sealed class DashboardPage : UserControl, IRefreshable
 {
     private static readonly CultureInfo Tr = new("tr-TR");
@@ -2124,7 +2029,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 290));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        
         var stats = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1,
@@ -2140,7 +2044,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
         stats.Controls.Add(_cardMagaza, 4, 0);
         root.Controls.Add(stats, 0, 0);
 
-        
         var middle = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
@@ -2157,7 +2060,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
         middle.Controls.Add(expiringCard, 1, 0);
         root.Controls.Add(middle, 0, 1);
 
-        
         var recentCard = BuildRecentCard();
         recentCard.Margin = new Padding(0, 12, 0, 0);
         root.Controls.Add(recentCard, 0, 2);
@@ -2293,7 +2195,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
                 "Önümüzdeki 15 gün");
         }
 
-        
         var store = Db.Query("sp_Magaza_Ozet");
         if (store.Rows.Count > 0)
         {
@@ -2302,7 +2203,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
                 $"{s["BuAySatis"]} satış · {s["AktifUrun"]} ürün");
         }
 
-        
         var revenue = Db.Query("sp_Rapor_AylikGelir");
         var points = new List<(string Label, decimal Value)>();
         foreach (DataRow row in revenue.Rows)
@@ -2319,7 +2219,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
             ? string.Empty
             : "Son 6 ay toplamı · " + lastSix.Sum(p => p.Value).ToString("N0", Tr) + " ₺";
 
-        
         var expiring = Db.Query("sp_Rapor_SuresiYaklasanlar", Db.P("@Gun", 15));
         _gridExpiring.DataSource = expiring;
         HideColumns(_gridExpiring, "UyelikID", "Telefon");
@@ -2330,7 +2229,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
         Ui.ApplyFormats(_gridExpiring);
         Ui.SetWeights(_gridExpiring, ("UyeAdSoyad", 40), ("PlanAdi", 24), ("BitisTarihi", 22), ("KalanGun", 14));
 
-        
         var recent = Db.Query("sp_SonOdemeler", Db.P("@Top", 8));
         _gridRecent.DataSource = recent;
         HideColumns(_gridRecent, "OdemeID");
@@ -2350,15 +2248,6 @@ public sealed class DashboardPage : UserControl, IRefreshable
     }
 }
 
-// ##############################################################################
-//  10) MAĞAZA VİTRİNİ SAYFASI (hızlı satış)
-// ##############################################################################
-
-/// <summary>
-/// Mağaza vitrini: supplement ürün kartları (kategori rengi + stok durumu), kategori/arama filtresi,
-/// hızlı satış paneli (üye + adet → sp_SupplementSatis_Ekle) ve son mağaza satışları.
-/// Satış yapılınca stok veritabanındaki trigger ile otomatik düşer; kurallar (stok, pasif ürün) SQL'dedir.
-/// </summary>
 public sealed class StorePage : UserControl, IRefreshable
 {
     private static readonly CultureInfo Tr = new("tr-TR");
@@ -2452,7 +2341,6 @@ public sealed class StorePage : UserControl, IRefreshable
         left.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         left.RowStyles.Add(new RowStyle(SizeType.Absolute, 274));
 
-        
         var toolbar = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Margin = new Padding(0) };
         var lblSearch = Ui.Label("ARA", 8, Theme.Muted, FontStyle.Bold);
         lblSearch.Location = new Point(0, 15);
@@ -2483,7 +2371,6 @@ public sealed class StorePage : UserControl, IRefreshable
         toolbar.Controls.Add(_lblCount);
         left.Controls.Add(toolbar, 0, 0);
 
-        
         _cards.Dock = DockStyle.Fill;
         _cards.BackColor = Theme.Bg;
         _cards.AutoScroll = true;
@@ -2497,7 +2384,6 @@ public sealed class StorePage : UserControl, IRefreshable
         _cards.Controls.Add(_lblEmpty);
         left.Controls.Add(_cards, 0, 1);
 
-        
         var recentHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg, Padding = new Padding(0, 12, 0, 0), Margin = new Padding(0) };
         var recentCard = Ui.Card(12);
         recentCard.Dock = DockStyle.Fill;
@@ -2702,7 +2588,6 @@ public sealed class StorePage : UserControl, IRefreshable
             BuildCards(keepSelectionId);
             _lblCount.Text = $"{_products.Count} ürün";
 
-            
             var recent = Db.Query("sp_SupplementSatis_Listele");
             var top = recent.Clone();
             int n = 0;
@@ -2724,7 +2609,6 @@ public sealed class StorePage : UserControl, IRefreshable
             if (_gridRecent.Columns.Contains("SatisTarihi"))
                 _gridRecent.Columns["SatisTarihi"]!.DisplayIndex = 0;
 
-            
             var ozet = Db.Query("sp_Magaza_Ozet");
             if (ozet.Rows.Count > 0)
             {
@@ -2938,10 +2822,6 @@ public sealed class StorePage : UserControl, IRefreshable
     };
 }
 
-// ##############################################################################
-//  11) RAPORLAR SAYFASI (9 rapor)
-// ##############################################################################
-
 public sealed class ReportsPage : UserControl, IRefreshable
 {
     private sealed class ReportDef
@@ -3088,7 +2968,6 @@ public sealed class ReportsPage : UserControl, IRefreshable
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        
         var left = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, BackColor = Theme.Card, ColumnCount = 1, RowCount = 3,
@@ -3143,7 +3022,6 @@ public sealed class ReportsPage : UserControl, IRefreshable
         list.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         left.Controls.Add(list, 0, 2);
 
-        
         var right = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, BackColor = Theme.Card, ColumnCount = 1, RowCount = 3,
@@ -3211,8 +3089,6 @@ public sealed class ReportsPage : UserControl, IRefreshable
 
         try
         {
-            // Rapor tanımları statik tutulduğu için parametreler her çağrıda yeniden üretilmeli
-            // (aynı SqlParameter nesnesi ikinci bir komuta eklenemez).
             var freshParams = def.Params.Select(p => Db.P(p.ParameterName, p.Value)).ToArray();
             var table = Db.Query(def.Sp, freshParams);
             _grid.DataSource = table;
@@ -3240,10 +3116,6 @@ public sealed class ReportsPage : UserControl, IRefreshable
         base.Dispose(disposing);
     }
 }
-
-// ##############################################################################
-//  12) BAĞLANTI AYARLARI PENCERESİ
-// ##############################################################################
 
 public sealed class SettingsDialog : Form
 {
@@ -3419,10 +3291,6 @@ public sealed class SettingsDialog : Form
     }
 }
 
-// ##############################################################################
-//  13) ANA PENCERE (menü, sayfa geçişleri, hata ekranı)
-// ##############################################################################
-
 public sealed class MainForm : Form
 {
     public sealed record PageMeta(string Title, string Subtitle);
@@ -3513,7 +3381,6 @@ public sealed class MainForm : Form
             }
         };
 
-        // Pencere ilk açıldığında Genel Bakış sayfasını yükle (aksi hâlde içerik boş kalır).
         Shown += (_, _) => ShowPage(_current);
     }
 
@@ -3533,7 +3400,6 @@ public sealed class MainForm : Form
         panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
 
-        
         var logo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(18, 22, 12, 12), BackColor = Theme.Sidebar };
         var mark = new Panel { Location = new Point(18, 20), Size = new Size(40, 40), BackColor = Theme.Accent };
         mark.Controls.Add(new Label
@@ -3573,7 +3439,6 @@ public sealed class MainForm : Form
         logo.Controls.Add(tagline);
         panel.Controls.Add(logo, 0, 0);
 
-        
         var navHost = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Sidebar, AutoScroll = true, Padding = new Padding(0, 8, 0, 8) };
         var nav = new TableLayoutPanel
         {
@@ -3600,7 +3465,6 @@ public sealed class MainForm : Form
         navHost.Controls.Add(nav);
         panel.Controls.Add(navHost, 0, 1);
 
-        
         var footer = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -3861,7 +3725,6 @@ public sealed class MainForm : Form
         errorPage.Visible = true;
     }
 
-    
     public void ReloadAll()
     {
         var keys = _pages.Keys.ToList();
@@ -3896,7 +3759,6 @@ public sealed class MainForm : Form
         ShowPage(_current);
     }
 
-    /// <summary>Exe'nin içine gömülü tek dosya SQL betiğiyle FitDB'yi kurar (veya günceller).</summary>
     private void InstallDatabase(Control? invoker = null)
     {
         try

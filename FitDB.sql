@@ -1,38 +1,3 @@
-/* ==============================================================================
-   FIT - SPOR SALONU YÖNETİM SİSTEMİ
-   TEK SQL DOSYASI  ·  FitDB  ·  SQL Server
-
-   Veritabanının TAMAMI bu dosyadadır. Baştan sona sırayla çalıştırıldığında
-   FitDB'yi sıfırdan kurar:
-
-     1. Veritabanı oluşturma    (FitDB, Turkish_CI_AS, RECOVERY SIMPLE)
-     2. Tablolar ve kısıtlar    (10 tablo, 8 FK, 4 UNIQUE, 18 CHECK)
-     3. Index'ler               (12 nonclustered index)
-     4. View'lar                (9 rapor görünümü)
-     5. Stored procedure'ler    (65 hazır komut)
-     6. Trigger'lar             (6 otomatik işlem)
-     7. Örnek veriler           (167 kayıt: 10 supplement + 14 mağaza satışı dahil)
-
-   ÇALIŞTIRMA
-     SSMS   : dosyayı açıp Execute (F5)
-     sqlcmd : sqlcmd -S localhost -E -C -b -f 65001 -i FitDB.sql
-     FIT.exe: program açılmazsa 'Veritabanını Kur' düğmesi ya da
-              FIT.exe --install-db  (bu dosya exe'nin içine gömülüdür)
-
-   NOT: Var olan bir FitDB'yi silmez; nesneler varsa dokunmadan geçer
-   (CREATE OR ALTER / IF NOT EXISTS). Tertemiz kurulum için önce silin:
-
-     IF DB_ID(N'FitDB') IS NOT NULL
-     BEGIN
-         ALTER DATABASE FitDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-         DROP DATABASE FitDB;
-     END
-   ============================================================================== */
-
-/* ==============================================================================
-   1 / 7 - VERİTABANI OLUŞTURMA
-   ============================================================================== */
-
 USE master;
 GO
 
@@ -48,16 +13,10 @@ GO
 PRINT N'FitDB hazır.';
 GO
 
-/* ==============================================================================
-   2 / 7 - TABLOLAR VE KISITLAR
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 IF OBJECT_ID(N'dbo.Uyeler', N'U') IS NULL
 BEGIN
@@ -79,7 +38,6 @@ BEGIN
 END
 GO
 
-
 IF OBJECT_ID(N'dbo.UyelikPlanlari', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.UyelikPlanlari
@@ -98,7 +56,6 @@ BEGIN
 END
 GO
 
-
 IF OBJECT_ID(N'dbo.Egitmenler', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Egitmenler
@@ -116,7 +73,6 @@ BEGIN
     );
 END
 GO
-
 
 IF OBJECT_ID(N'dbo.Dersler', N'U') IS NULL
 BEGIN
@@ -142,7 +98,6 @@ BEGIN
 END
 GO
 
-
 IF OBJECT_ID(N'dbo.Uyelikler', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Uyelikler
@@ -166,7 +121,6 @@ BEGIN
 END
 GO
 
-
 IF OBJECT_ID(N'dbo.Odemeler', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Odemeler
@@ -187,7 +141,6 @@ BEGIN
 END
 GO
 
-
 IF OBJECT_ID(N'dbo.DersKayitlari', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.DersKayitlari
@@ -205,7 +158,6 @@ BEGIN
     );
 END
 GO
-
 
 IF OBJECT_ID(N'dbo.DenetimKaydi', N'U') IS NULL
 BEGIN
@@ -272,16 +224,10 @@ GO
 PRINT N'Tablolar hazır.';
 GO
 
-/* ==============================================================================
-   3 / 7 - INDEX'LER
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Uyeler_AdSoyad' AND object_id = OBJECT_ID(N'dbo.Uyeler'))
 BEGIN
@@ -291,7 +237,6 @@ BEGIN
 END
 GO
 
-
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Odemeler_OdemeTarihi' AND object_id = OBJECT_ID(N'dbo.Odemeler'))
 BEGIN
     CREATE NONCLUSTERED INDEX IX_Odemeler_OdemeTarihi
@@ -299,7 +244,6 @@ BEGIN
         INCLUDE (UyelikID, Tutar, OdemeYontemi);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Uyelikler_BitisTarihi' AND object_id = OBJECT_ID(N'dbo.Uyelikler'))
 BEGIN
@@ -309,7 +253,6 @@ BEGIN
 END
 GO
 
-
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Uyelikler_UyeID' AND object_id = OBJECT_ID(N'dbo.Uyelikler'))
 BEGIN
     CREATE NONCLUSTERED INDEX IX_Uyelikler_UyeID
@@ -317,7 +260,6 @@ BEGIN
         INCLUDE (PlanID, BaslangicTarihi, BitisTarihi, Durum);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Dersler_EgitmenID' AND object_id = OBJECT_ID(N'dbo.Dersler'))
 BEGIN
@@ -327,7 +269,6 @@ BEGIN
 END
 GO
 
-
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Kayitlar_DersID' AND object_id = OBJECT_ID(N'dbo.DersKayitlari'))
 BEGIN
     CREATE NONCLUSTERED INDEX IX_Kayitlar_DersID
@@ -335,7 +276,6 @@ BEGIN
         INCLUDE (UyeID, KayitTarihi);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Kayitlar_UyeID' AND object_id = OBJECT_ID(N'dbo.DersKayitlari'))
 BEGIN
@@ -345,7 +285,6 @@ BEGIN
 END
 GO
 
-
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Odemeler_UyelikID' AND object_id = OBJECT_ID(N'dbo.Odemeler'))
 BEGIN
     CREATE NONCLUSTERED INDEX IX_Odemeler_UyelikID
@@ -353,7 +292,6 @@ BEGIN
         INCLUDE (Tutar, OdemeTarihi);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Denetim_Tarih' AND object_id = OBJECT_ID(N'dbo.DenetimKaydi'))
 BEGIN
@@ -371,7 +309,6 @@ BEGIN
 END
 GO
 
-
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupplementSatis_Tarih' AND object_id = OBJECT_ID(N'dbo.SupplementSatislari'))
 BEGIN
     CREATE NONCLUSTERED INDEX IX_SupplementSatis_Tarih
@@ -379,7 +316,6 @@ BEGIN
         INCLUDE (SupplementID, UyeID, Adet, ToplamTutar);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupplementSatis_UyeID' AND object_id = OBJECT_ID(N'dbo.SupplementSatislari'))
 BEGIN
@@ -392,16 +328,10 @@ GO
 PRINT N'Index''ler hazır.';
 GO
 
-/* ==============================================================================
-   4 / 7 - VIEW'LAR
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 CREATE OR ALTER VIEW dbo.vw_UyeDetay
 AS
@@ -427,7 +357,6 @@ OUTER APPLY (
 LEFT JOIN dbo.UyelikPlanlari p ON p.PlanID = u.PlanID;
 GO
 
-
 CREATE OR ALTER VIEW dbo.vw_AylikGelir
 AS
 SELECT  YEAR(o.OdemeTarihi)  AS Yil,
@@ -438,7 +367,6 @@ FROM dbo.Odemeler o
 WHERE o.OdemeTarihi >= DATEADD(MONTH, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1))
 GROUP BY YEAR(o.OdemeTarihi), MONTH(o.OdemeTarihi);
 GO
-
 
 CREATE OR ALTER VIEW dbo.vw_EnCokOdeyenUyeler
 AS
@@ -453,7 +381,6 @@ INNER JOIN dbo.Odemeler o ON o.UyelikID = u.UyelikID
 GROUP BY m.UyeID, m.Ad, m.Soyad, m.Telefon;
 GO
 
-
 CREATE OR ALTER VIEW dbo.vw_EnPahaliPlan
 AS
 SELECT TOP (1)
@@ -465,7 +392,6 @@ SELECT TOP (1)
 FROM dbo.UyelikPlanlari p
 ORDER BY p.Fiyat DESC;
 GO
-
 
 CREATE OR ALTER VIEW dbo.vw_PopulerDersler
 AS
@@ -484,7 +410,6 @@ LEFT JOIN dbo.DersKayitlari k ON k.DersID = d.DersID
 GROUP BY d.DersID, d.DersAdi, e.Ad, e.Soyad, d.Gun, d.BaslangicSaati, d.Kapasite;
 GO
 
-
 CREATE OR ALTER VIEW dbo.vw_SuresiYaklasanUyelikler
 AS
 SELECT  u.UyelikID,
@@ -500,7 +425,6 @@ WHERE u.Durum = N'Aktif'
   AND u.BitisTarihi >= CAST(GETDATE() AS DATE)
   AND u.BitisTarihi <= DATEADD(DAY, 15, CAST(GETDATE() AS DATE));
 GO
-
 
 CREATE OR ALTER VIEW dbo.vw_EgitmenDersYuku
 AS
@@ -526,7 +450,6 @@ WHERE x.SatisTarihi >= DATEADD(MONTH, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(
 GROUP BY YEAR(x.SatisTarihi), MONTH(x.SatisTarihi);
 GO
 
-
 CREATE OR ALTER VIEW dbo.vw_EnCokSatanSupplementler
 AS
 SELECT  s.SupplementID,
@@ -544,16 +467,10 @@ GO
 PRINT N'View''lar hazır.';
 GO
 
-/* ==============================================================================
-   5 / 7 - STORED PROCEDURE'LER
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_Uye_Ekle
     @Ad         NVARCHAR(50),
@@ -665,7 +582,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER PROCEDURE dbo.sp_Plan_Ekle
     @PlanAdi  NVARCHAR(60),
     @SureAy   TINYINT,
@@ -757,7 +673,6 @@ BEGIN
     ORDER BY Fiyat;
 END
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_Egitmen_Ekle
     @Ad       NVARCHAR(50),
@@ -854,7 +769,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER PROCEDURE dbo.sp_Ders_Ekle
     @DersAdi        NVARCHAR(80),
     @EgitmenID      INT,
@@ -941,7 +855,6 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Dersler WHERE DersID = @DersID)
         THROW 50032, N'Silinecek ders bulunamadı.', 1;
 
-    
     DELETE FROM dbo.Dersler WHERE DersID = @DersID;
 END
 GO
@@ -957,7 +870,6 @@ BEGIN
     ORDER BY Gun, BaslangicSaati;
 END
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_Uyelik_Ekle
     @UyeID           INT,
@@ -1078,7 +990,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER PROCEDURE dbo.sp_Odeme_Ekle
     @UyelikID     INT,
     @Tutar        DECIMAL(10,2),
@@ -1170,7 +1081,6 @@ BEGIN
     DELETE FROM dbo.Odemeler WHERE OdemeID = @OdemeID;
 END
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_Kayit_Ekle
     @UyeID  INT,
@@ -1268,7 +1178,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER PROCEDURE dbo.sp_Denetim_Listele
     @Arama NVARCHAR(100) = NULL
 AS
@@ -1283,7 +1192,6 @@ BEGIN
     ORDER BY DenetimID DESC;
 END
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_Istatistik_Ozet
 AS
@@ -1404,10 +1312,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   MAĞAZA (SUPPLEMENT) — ürün yönetimi, satış ve rapor komutları
-   ===================================================================== */
-
 CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Ekle
     @Ad       NVARCHAR(80),
     @Marka    NVARCHAR(50),
@@ -1512,7 +1416,6 @@ BEGIN
     ORDER BY Ad, Marka;
 END
 GO
-
 
 CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Ekle
     @UyeID        INT,
@@ -1623,7 +1526,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER PROCEDURE dbo.sp_Magaza_Ozet
 AS
 BEGIN
@@ -1662,16 +1564,10 @@ GO
 PRINT N'Stored procedure''ler hazır.';
 GO
 
-/* ==============================================================================
-   6 / 7 - TRIGGER'LAR
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 CREATE OR ALTER TRIGGER dbo.trg_Uyeler_Denetim
 ON dbo.Uyeler
@@ -1695,7 +1591,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER TRIGGER dbo.trg_Odemeler_Islem
 ON dbo.Odemeler
 AFTER INSERT, UPDATE, DELETE
@@ -1716,7 +1611,6 @@ BEGIN
     FROM inserted i
     FULL OUTER JOIN deleted d ON d.OdemeID = i.OdemeID;
 
-    
     UPDATE u
        SET u.Durum = N'Aktif'
     FROM dbo.Uyelikler u
@@ -1726,7 +1620,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER TRIGGER dbo.trg_Dersler_Sil
 ON dbo.Dersler
 INSTEAD OF DELETE
@@ -1734,7 +1627,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    
     UPDATE d
        SET d.Aktif = 0
     FROM dbo.Dersler d
@@ -1747,7 +1639,6 @@ BEGIN
     FROM deleted del
     WHERE EXISTS (SELECT 1 FROM dbo.DersKayitlari k WHERE k.DersID = del.DersID);
 
-    
     DELETE d
     FROM dbo.Dersler d
     INNER JOIN deleted del ON del.DersID = d.DersID
@@ -1776,13 +1667,11 @@ BEGIN
                    CONVERT(NVARCHAR(30), i.Fiyat), N' ₺ / Stok: ', i.Stok)
     FROM inserted i
     LEFT JOIN deleted d ON d.SupplementID = i.SupplementID
-    -- Yalnızca stok değişimi (satış trigger'ının stok düşüşü) ürün güncellemesi olarak loglanmaz
     WHERE d.SupplementID IS NULL
        OR i.Ad <> d.Ad OR i.Marka <> d.Marka OR i.Kategori <> d.Kategori
        OR i.Miktar <> d.Miktar OR i.Fiyat <> d.Fiyat OR i.Aktif <> d.Aktif;
 END
 GO
-
 
 CREATE OR ALTER TRIGGER dbo.trg_Supplementler_Sil
 ON dbo.Supplementler
@@ -1791,7 +1680,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    
     UPDATE s
        SET s.Aktif = 0
     FROM dbo.Supplementler s
@@ -1804,7 +1692,6 @@ BEGIN
     FROM deleted del
     WHERE EXISTS (SELECT 1 FROM dbo.SupplementSatislari x WHERE x.SupplementID = del.SupplementID);
 
-    
     DELETE s
     FROM dbo.Supplementler s
     INNER JOIN deleted del ON del.SupplementID = s.SupplementID
@@ -1818,7 +1705,6 @@ BEGIN
 END
 GO
 
-
 CREATE OR ALTER TRIGGER dbo.trg_SupplementSatis_Stok
 ON dbo.SupplementSatislari
 AFTER INSERT, UPDATE, DELETE
@@ -1826,7 +1712,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Çok satırlı ekleme/güncellemede aynı ürün için adetler önce toplanır
     UPDATE s
        SET s.Stok = s.Stok + d.Toplam
     FROM dbo.Supplementler s
@@ -1839,13 +1724,11 @@ BEGIN
     INNER JOIN (SELECT SupplementID, SUM(Adet) AS Toplam FROM inserted GROUP BY SupplementID) i
         ON i.SupplementID = s.SupplementID;
 
-    
     IF EXISTS (SELECT 1 FROM dbo.Supplementler s
                INNER JOIN inserted i ON i.SupplementID = s.SupplementID
                WHERE s.Stok < 0)
         THROW 50130, N'Stok yetersiz: satış adedi mevcut stoktan fazla olamaz.', 1;
 
-    
     INSERT INTO dbo.DenetimKaydi (TabloAdi, Islem, KayitID, Aciklama)
     SELECT  N'SupplementSatislari',
             CASE WHEN d.SatisID IS NULL THEN N'INSERT'
@@ -1864,16 +1747,10 @@ GO
 PRINT N'Trigger''lar hazır.';
 GO
 
-/* ==============================================================================
-   7 / 7 - ÖRNEK VERİLER
-   ============================================================================== */
-
-
 USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM dbo.UyelikPlanlari)
 BEGIN
@@ -1884,7 +1761,6 @@ BEGIN
         (N'Yıllık',   12,  9900.00, N'En avantajlı paket; 12 ay sınırsız üyelik.', 1);
 END
 GO
-
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Egitmenler)
 BEGIN
@@ -1915,7 +1791,6 @@ BEGIN
         (N'Kaan',  N'Erdem',   N'05001000013', N'kaan.erdem@example.com',   '1985-03-27', N'Erkek',       1),
         (N'Lara',  N'Şen',     N'05001000014', N'lara.sen@example.com',     '1998-09-23', N'Kadın',       1);
 
-    
     IF NOT EXISTS (SELECT 1 FROM dbo.Dersler)
     BEGIN
         INSERT INTO dbo.Dersler (DersAdi, EgitmenID, Salon, Kapasite, Gun, BaslangicSaati, SureDk, Aktif)
@@ -1933,7 +1808,6 @@ BEGIN
         INNER JOIN dbo.Egitmenler e ON e.Ad = s.EAd AND e.Soyad = s.ESoyad;
     END
 
-    
     DECLARE @UyelikSeed TABLE (Telefon NVARCHAR(20), PlanAdi NVARCHAR(60), GunOnce INT, Durum NVARCHAR(20));
     INSERT INTO @UyelikSeed (Telefon, PlanAdi, GunOnce, Durum) VALUES
         (N'05001000001', N'3 Aylık',  40, N'Aktif'),
@@ -1961,7 +1835,6 @@ BEGIN
     INNER JOIN dbo.Uyeler m ON m.Telefon = s.Telefon
     INNER JOIN dbo.UyelikPlanlari p ON p.PlanAdi = s.PlanAdi;
 
-    
     DECLARE @OdemeSeed TABLE (Telefon NVARCHAR(20), PlanAdi NVARCHAR(60), GunOnce INT,
                               Tutar DECIMAL(10,2), Yontem NVARCHAR(20), Aciklama NVARCHAR(250));
     INSERT INTO @OdemeSeed (Telefon, PlanAdi, GunOnce, Tutar, Yontem, Aciklama) VALUES
@@ -1996,7 +1869,6 @@ BEGIN
     INNER JOIN dbo.UyelikPlanlari p ON p.PlanAdi = s.PlanAdi
     INNER JOIN dbo.Uyelikler u ON u.UyeID = m.UyeID AND u.PlanID = p.PlanID;
 
-    
     DECLARE @KayitSeed TABLE (Telefon NVARCHAR(20), DersAdi NVARCHAR(80), Gun NVARCHAR(15), GunOnce INT);
     INSERT INTO @KayitSeed (Telefon, DersAdi, Gun, GunOnce) VALUES
         (N'05001000001', N'Full Body Antrenman', N'Pazartesi', 30),
@@ -2031,7 +1903,6 @@ BEGIN
     INNER JOIN dbo.Uyeler m ON m.Telefon = s.Telefon
     INNER JOIN dbo.Dersler d ON d.DersAdi = s.DersAdi AND d.Gun = s.Gun;
 
-    
     IF NOT EXISTS (SELECT 1 FROM dbo.Supplementler)
     BEGIN
         INSERT INTO dbo.Supplementler (Ad, Marka, Kategori, Miktar, Fiyat, Stok, Aktif) VALUES
@@ -2046,7 +1917,6 @@ BEGIN
             (N'Protein Bar 12''li',       N'Bigjoy',       N'Enerji Barı',  720,  420.00, 26, 1),
             (N'Omega 3 200 Kapsül',       N'Nutrend',      N'Vitamin',      200,  379.00,  0, 1);
 
-        
         DECLARE @SatisSeed TABLE (Telefon NVARCHAR(20), Urun NVARCHAR(80), Marka NVARCHAR(50), Adet INT, GunOnce INT);
         INSERT INTO @SatisSeed (Telefon, Urun, Marka, Adet, GunOnce) VALUES
             (N'05001000001', N'Whey Protein 2280 g',      N'Hardline',     1,  9),
@@ -2064,7 +1934,6 @@ BEGIN
             (N'05001000011', N'Whey Protein 900 g',       N'Bigjoy',       2, 14),
             (N'05001000012', N'BCAA 2:1:1 500 g',         N'SSN',          1,  1);
 
-        
         INSERT INTO dbo.SupplementSatislari (SupplementID, UyeID, Adet, BirimFiyat, ToplamTutar, SatisTarihi)
         SELECT  s.SupplementID,
                 m.UyeID,
@@ -2081,4 +1950,3 @@ GO
 
 PRINT N'Demo verileri hazır.';
 GO
-

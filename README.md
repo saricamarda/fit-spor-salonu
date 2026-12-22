@@ -152,7 +152,7 @@ Dosya güvenli tekrar çalıştırılabilir: `IF NOT EXISTS` / `CREATE OR ALTER`
 
 ## `Program.cs` — Tek C# Dosyası
 
-Dosya yukarıdan aşağıya numaralı 13 bölümden oluşur; VS Code / Visual Studio'da `Ctrl+F` ile bölüm başlığını aratarak gezilebilir:
+Dosya yukarıdan aşağıya şu sırayla 13 bölümden oluşur (dosyada yorum satırı yoktur; kod ve SQL sade tutulmuştur):
 
 | # | Bölüm | İçerik |
 |---|---|---|
